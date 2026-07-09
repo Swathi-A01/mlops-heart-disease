@@ -30,7 +30,7 @@ def _make_mock_model():
     })
     y = rng.integers(0, 2, n)
     pipe = Pipeline([
-        ("pre", build_preprocessor()),
+        ("preprocessor", build_preprocessor()),
         ("clf", RandomForestClassifier(n_estimators=5, random_state=0))
     ])
     pipe.fit(X, y)

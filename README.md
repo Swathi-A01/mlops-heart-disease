@@ -71,12 +71,15 @@ docker compose up -d
 
 ## API Endpoints
 
-| Method | Path       | Description                        |
-|--------|------------|------------------------------------|
-| GET    | /health    | Health check                       |
-| POST   | /predict   | Heart disease prediction           |
-| GET    | /metrics   | Prometheus metrics                 |
-| GET    | /docs      | Interactive Swagger UI             |
+| Method | Path             | Description                               |
+|--------|------------------|-------------------------------------------|
+| GET    | /health          | Health check + version                    |
+| POST   | /predict         | Single patient prediction                 |
+| POST   | /predict/batch   | Batch predictions (up to 100 patients)    |
+| POST   | /explain         | Prediction + top 5 SHAP risk factors      |
+| GET    | /info            | Feature descriptions + endpoint catalogue |
+| GET    | /metrics         | Prometheus metrics                        |
+| GET    | /docs            | Interactive Swagger UI                    |
 
 ### Prediction Request Schema
 

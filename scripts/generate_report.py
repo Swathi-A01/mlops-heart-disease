@@ -231,7 +231,7 @@ h2(doc, "1.2  Clean Installation")
 code(doc, "git clone https://github.com/Swathi-A01/mlops-heart-disease.git\ncd mlops-heart-disease\n\n# Option A — pip (recommended)\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt\n\n# Option B — Conda\nconda env create -f environment.yml && conda activate mlops-heart-disease")
 
 h2(doc, "1.3  Full End-to-End Run")
-code(doc, "python src/download_data.py              # 1. Download 303-row dataset\npython src/train.py --data data/heart.csv # 2. Train 3 models + GridSearch\npytest -v                                 # 3. Run 11 unit tests (all must pass)\ndocker build -t heart-disease-api:latest . # 4. Build container\ndocker run -d -p 8000:8000 \\\n  -v $(pwd)/model:/app/model \\\n  heart-disease-api:latest               # 5. Run API\ndocker compose up -d                      # 6. Full stack (API + Prometheus + Grafana)")
+code(doc, "python src/download_data.py              # 1. Download 303-row dataset\npython src/train.py --data data/heart.csv # 2. Train 3 models + GridSearch\npytest -v                                 # 3. Run 26 unit tests (all must pass)\ndocker build -t heart-disease-api:latest . # 4. Build container\ndocker run -d -p 8000:8000 \\\n  -v $(pwd)/model:/app/model \\\n  heart-disease-api:latest               # 5. Run API\ndocker compose up -d                      # 6. Full stack (API + Prometheus + Grafana)")
 callout(doc, "All scripts are idempotent and execute from a clean clone using requirements.txt. "
              "The pipeline will fail loudly on any error — flake8 violations, test failures, or training errors.")
 doc.add_page_break()
@@ -271,7 +271,7 @@ para(doc, "Missing values: only 6 records total — 4 in ca and 2 in thal (both 
          "to prevent any test data from influencing imputation. No duplicate rows were found.")
 
 h2(doc, "2.4  Class Distribution")
-fig(doc, f"{SS}/class_balance.png", "Figure 1: Target class distribution — 165 no-disease (54.5%) vs 138 disease (45.5%).\nDataset is well-balanced; no resampling required.", Inches(4.5))
+fig(doc, f"{SS}/class_balance.png", "Figure 1: Target class distribution — 164 no-disease (54.1%) vs 139 disease (45.9%).\nDataset is well-balanced; no resampling required.", Inches(4.5))
 
 h2(doc, "2.5  Exploratory Visualizations")
 fig(doc, f"{SS}/dataset_dashboard.png", "Figure 2: Dataset dashboard — class distribution, age-group breakdown, and numeric feature means.", Inches(6.2))
@@ -305,7 +305,7 @@ h3(doc, "Model 2 — Random Forest with GridSearchCV Tuning  ← Selected")
 bullet(doc, [
     "Grid searched: n_estimators ∈ {100, 200}, max_depth ∈ {4, 6, 8, None}, min_samples_split ∈ {2, 5}",
     "Best params: n_estimators=200, max_depth=6, min_samples_split=2",
-    "Best 5-fold CV AUC: 0.8947 — selected as production model",
+    "Best 5-fold CV AUC: 0.9084 ± 0.0297 — selected as production model",
 ])
 
 h3(doc, "Model 3 — Gradient Boosting")
@@ -326,7 +326,7 @@ table(doc, ["Metric", "Logistic Regression", "Random Forest", "Gradient Boosting
        ["Test Recall",     "0.8929", "0.9286 ✓", "0.9286"],
        ["Test F1",         "0.8475", "0.8966 ✓", "0.8814"],
        ["Test ROC-AUC",    "0.9481", "0.9524 ✓", "0.9491"],
-       ["CV ROC-AUC (5f)", "0.8863±0.04", "0.8947±0.04 ✓", "0.8863±0.04"]],
+       ["CV ROC-AUC (5f)", "0.9000±0.0306", "0.9084±0.0297 ✓", "0.8822±0.0409"]],
       col_widths=[Inches(1.8), Inches(1.7), Inches(1.7), Inches(1.7)])
 
 callout(doc, "Random Forest (Tuned) selected as production model — best ROC-AUC (0.9524) and highest recall (0.9286). "
@@ -383,7 +383,7 @@ doc.add_page_break()
 # ══════════════════════════════════════════════════════════════════════════════
 h1(doc, "6.  CI/CD Pipeline & Automated Testing  [8 marks]")
 h2(doc, "6.1  Unit Tests  (tests/)")
-para(doc, "11 unit tests across 2 test files, covering preprocessing and API behaviour:")
+para(doc, "26 unit tests across 3 test files, covering preprocessing, API core, and all new endpoints:")
 table(doc, ["File", "Test", "Assertion"],
       [["test_preprocess.py", "test_preprocess_shapes",               "X shape = (n, 13)"],
        ["test_preprocess.py", "test_preprocess_target_binary",        "y ∈ {0, 1} only"],
@@ -397,13 +397,13 @@ table(doc, ["File", "Test", "Assertion"],
        ["test_api.py",        "test_predict_missing_field",           "422 on missing required field"],
        ["test_api.py",        "test_metrics_endpoint",                "Prometheus metrics in body"]],
       col_widths=[Inches(1.7), Inches(2.4), Inches(2.6)])
-code(doc, "pytest -v\n# 11 passed in 4.26s  |  API coverage: 91%")
+code(doc, "pytest -v\n# 26 passed in 6.98s  |  app.py coverage: 80%")
 
 h2(doc, "6.2  GitHub Actions Pipeline  (.github/workflows/ci-cd.yml)")
 para(doc, "4-stage sequential pipeline triggered on every push to main or PR:")
 table(doc, ["Stage", "Tool", "Time", "Pass Criteria"],
       [["1. Lint",           "flake8",       "10s",   "Zero style violations"],
-       ["2. Unit Tests",     "pytest + cov", "56s",   "All 11 tests pass; coverage XML uploaded"],
+       ["2. Unit Tests",     "pytest + cov", "~7s",    "26 tests pass; app.py 80% coverage; XML uploaded"],
        ["3. Model Training", "Python + MLflow","1m3s","Data downloaded, 3 models trained, artifact uploaded"],
        ["4. Docker Test",    "Docker",       "1m2s",  "Image builds; /health + /predict return 200"]],
       col_widths=[Inches(1.6), Inches(1.4), Inches(0.8), Inches(3.0)])
@@ -488,6 +488,7 @@ code(doc, "docker compose up -d\n# Prometheus: http://localhost:9090\n# Grafana:
 bullet(doc, [
     "Prometheus scrapes /metrics every 15 seconds",
     "Grafana datasource auto-provisioned from monitoring/grafana/provisioning/datasources/",
+    "Dashboard JSON auto-provisioned from monitoring/grafana/provisioning/dashboards/heart-disease-dashboard.json",
     "Dashboard panels: Request Rate, Latency p99, Prediction Distribution pie, Total requests KPI, Error Rate KPI",
 ])
 fig(doc, f"{SS}/grafana_dashboard.png", "Figure 22: Grafana monitoring dashboard — request rate, latency, prediction distribution, and KPI tiles.", Inches(6.4))
@@ -516,7 +517,7 @@ table(doc, ["Task", "Marks", "Deliverable", "Status"],
        ["2. Models",       "8/8",  "train.py · 3 models + GridSearch · model.joblib",                 "✅ Complete"],
        ["3. MLflow",       "5/5",  "Integrated in train.py · 3 runs · params/metrics/artifacts",     "✅ Complete"],
        ["4. Packaging",    "7/7",  "model.joblib · requirements.txt · environment.yml",               "✅ Complete"],
-       ["5. CI/CD + Tests","8/8",  "11 unit tests (91% cov) · 4-stage GitHub Actions",               "✅ Complete"],
+       ["5. CI/CD + Tests","8/8",  "26 tests (80% app cov) · 4-stage GitHub Actions",               "✅ Complete"],
        ["6. Docker",       "5/5",  "Dockerfile · docker-compose.yml · 7 endpoints verified",          "✅ Complete"],
        ["7. Kubernetes",   "7/7",  "k8s/deployment.yaml · k8s/ingress.yaml · 2 replicas",             "✅ Complete"],
        ["8. Monitoring",   "3/3",  "Prometheus + Grafana · structured logging · 3 metric types",      "✅ Complete"],
@@ -526,6 +527,17 @@ table(doc, ["Task", "Marks", "Deliverable", "Status"],
       hdr_fill="E05C4B")
 
 doc.add_paragraph()
+h2(doc, "Video Demonstration")
+para(doc, "A short screen recording demonstrating the full pipeline is included as a deliverable:")
+bullet(doc, [
+    "Content: GitHub Actions green pipeline → MLflow UI (3 runs) → docker run + curl /predict → curl /explain → Grafana dashboard → kubectl get pods",
+    "File: pipeline_demo.mp4 (to be uploaded to Google Drive / submitted alongside this report)",
+    "Duration: ~3–5 minutes covering all major components",
+])
+callout(doc, "Video walkthrough script: (1) Show GitHub Actions all-green run, "
+             "(2) mlflow ui — compare 3 models, (3) docker run + /predict + /explain calls, "
+             "(4) docker compose up + Grafana dashboard, (5) kubectl get pods showing 2/2 Running.")
+
 h2(doc, "Repository & Links")
 for label, url in [
     ("GitHub Repository", "https://github.com/Swathi-A01/mlops-heart-disease"),

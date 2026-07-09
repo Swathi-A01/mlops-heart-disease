@@ -92,7 +92,7 @@ def tune_random_forest(X_train, y_train):
                          ("clf", RandomForestClassifier(random_state=42))])
     param_grid = {
         "clf__n_estimators": [100, 200],
-        "clf__max_depth": [6, 8, None],
+        "clf__max_depth": [4, 6, 8, None],
         "clf__min_samples_split": [2, 5],
     }
     gs = GridSearchCV(pipeline, param_grid, cv=5, scoring="roc_auc",
