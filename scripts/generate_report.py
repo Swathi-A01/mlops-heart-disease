@@ -8,7 +8,7 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 import copy
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # project root
 SS  = os.path.join(BASE, "screenshots")
 OUT = os.path.join(BASE, "MLOps_Assignment_Report.docx")
 
