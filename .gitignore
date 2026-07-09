@@ -6,7 +6,6 @@ __pycache__/
 mlruns/
 data/
 model/
-screenshots/
 coverage.xml
 .pytest_cache/
 *.egg-info/
