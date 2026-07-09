@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+mlruns/
+data/
+model/
+screenshots/
+coverage.xml
+.pytest_cache/
+*.egg-info/
+dist/
+build/
